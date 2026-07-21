@@ -46,7 +46,9 @@ public class JDBCTxOp<R> extends AbstractJDBCAction<R> {
           conn.rollback();
         }
       } finally {
-        conn.setAutoCommit(false);
+        // restore the pre-transaction mode: on a pooled connection the next lease
+        // otherwise runs its statements in a silent implicit transaction
+        conn.setAutoCommit(true);
       }
     }
     return op.result();
